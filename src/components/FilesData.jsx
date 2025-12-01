@@ -492,8 +492,6 @@ export const FilesData = ({ initialFiles, onProcess, onBack, apiStatus = 'online
             )}
             <input ref={fileInputRef} type="file" accept=".pdf" multiple onChange={handleAddFiles} hidden />
           </Box>
-
-          {/* Format Selection Panel */}
           <Paper
             elevation={0}
             sx={{

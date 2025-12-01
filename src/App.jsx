@@ -11,14 +11,12 @@ import { ExtractedInfoView } from './components/ExtractedInfoView'
 import { ProcessingView } from './components/ProcessingView'
 
 function App() {
-  const [currentView, setCurrentView] = useState('upload') // upload, selectFormat, processing, results
+  const [currentView, setCurrentView] = useState('upload')
   const [files, setFiles] = useState([])
   const [selectedFormat, setSelectedFormat] = useState('recommended')
   const [extractedData, setExtractedData] = useState([])
-  const [apiStatus, setApiStatus] = useState('checking') // checking, online, offline
+  const [apiStatus, setApiStatus] = useState('checking')
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'info' })
-
-  // Verificar estado de la API al cargar
   useEffect(() => {
     checkApiHealth()
   }, [])
@@ -42,13 +40,11 @@ function App() {
     setSnackbar({ ...snackbar, open: false })
   }
 
-  // Paso 1: Subir archivos
   const handleFilesUploaded = (uploadedFiles) => {
     setFiles(uploadedFiles)
     setCurrentView('selectFormat')
   }
 
-  // Paso 2: Procesar archivos con el backend real
   const handleProcessFiles = async (format) => {
     if (apiStatus !== 'online') {
       showSnackbar('Error: La API no está disponible. Por favor verifica la conexión.', 'error')
@@ -70,11 +66,11 @@ function App() {
             fecha: datos.fecha || datos['fecha del documento'] || 'N/A',
             emisor: datos.razon_social || datos['razón social / proveedor'] || 'N/A',
             receptor: datos.receptor || 'N/A',
-            ruc: datos.ruc || 'N/A',  // ⬅️ AGREGAR
-            moneda: datos.moneda || '',  // ⬅️ AGREGAR
+            ruc: datos.ruc || 'N/A',
+            moneda: datos.moneda || '',
             total: datos.monto_total
               ? (typeof datos.monto_total === 'number' ? datos.monto_total.toFixed(2) : datos.monto_total)
-              : 'N/A',  // ⬅️ CAMBIAR (sin moneda concatenada)
+              : 'N/A',
             fileName: res.archivo,
             tiempoProcesamiento: res.tiempo_procesamiento,
             tipoProcesamiento: res.tipo_procesamiento,
@@ -84,14 +80,14 @@ function App() {
       setExtractedData(datosTransformados)
       setCurrentView('results')
       showSnackbar(
-        `✅ Procesamiento completado: ${datosTransformados.length} facturas extraídas correctamente`,
+        `Procesamiento completado: ${datosTransformados.length} facturas extraídas correctamente`,
         'success'
       )
       const errores = resultado.resultados.filter(res => res.error)
       if (errores.length > 0) {
         console.warn(`${errores.length} archivos tuvieron errores:`, errores)
         showSnackbar(
-          `⚠️ ${errores.length} archivo(s) no pudieron ser procesados`,
+          `${errores.length} archivo(s) no pudieron ser procesados`,
           'warning'
         )
       }
@@ -102,29 +98,17 @@ function App() {
         `Error al procesar archivos: ${error.message}`,
         'error'
       )
-
-      // Volver a la vista de selección de formato
       setCurrentView('selectFormat')
     }
   }
-
-  // Volver a subir más archivos
   const handleUploadMore = () => {
     setCurrentView('upload')
     setFiles([])
     setExtractedData([])
   }
-
-  // Reiniciar desde selección de formato
-  const handleBackToFormat = () => {
-    setCurrentView('selectFormat')
-  }
-
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-
-      {/* Snackbar para notificaciones */}
       <Snackbar
         open={snackbar.open}
         autoHideDuration={6000}
@@ -140,8 +124,6 @@ function App() {
           {snackbar.message}
         </Alert>
       </Snackbar>
-
-      {/* Vistas de la aplicación */}
       {currentView === 'upload' && (
         <UploadDocs
           onFilesUploaded={handleFilesUploaded}
